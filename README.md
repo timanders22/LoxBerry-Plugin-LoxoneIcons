@@ -10,6 +10,15 @@ LoxoneIcons NG ist eine eigenständig weitergeführte Abspaltung von
 und Verhalten vom Original abweichen. Die interne Kennung bleibt `loxoneicons`
 — bestehende Installationen werden wie bisher aktualisiert.
 
+## Neu in 2.0.21
+
+- **Neuer Reiter „Symbole“** (Beitrag von stefan01220, Pull Request #1): alle Symbole zum Durchsuchen auf Deutsch oder Englisch, mit Vorschau; ein einzelnes Symbol lässt sich als PNG in Wunschfarbe und -größe oder als SVG laden.
+- **Loxone lieferte die einzelnen Symbole am 24.12.2026 nicht mehr öffentlich aus** (gemessen: HTTP 404 für alle 184 geprüften Adressen, der Konfigurator verlangt eine Anmeldung). Solange das so ist, bringt ein Abruf nichts Neues, und auf einer neuen Anlage fehlen die Loxone-Symbole. Ein vorhandener Satz bleibt erhalten und lässt sich weiter durchsuchen und laden. Oberfläche, Hilfe und Installationsmeldung sagen das jetzt.
+- Archive unter 0,1 MB zeigen ihre Größe in KB statt „0,0 MB“.
+- Nach einem Abruf bleibt der Reiter offen, der gerade zu sehen ist; bisher sprang die Seite zu *Einstellungen*.
+- Startseite, Statusübersicht und die übrigen Reiter sind sonst unverändert.
+- Am Gerät nicht gemessen.
+
 ## Neu in 2.0.19
 
 - **Gespeichertes Aktionstoken, das beim Laden nicht gilt (Entscheidung des Hausherrn 23./24.11.2026, Regeln/05 „Lade-Beanstandungen“):** Steht in der Konfiguration ein Aktionstoken außerhalb des Musters (von Hand bearbeitet, etwa als Zahl), sagt das Plugin es jetzt: ein gelber Kasten über den Reitern nennt es (ohne seinen Wert), der Reiter *Test* zeigt die Zeile „Gelten die gespeicherten Einstellungen beim Laden so, wie sie gespeichert sind?“ rot, und das Protokoll nennt es einmal. Bis 2.0.18 wurde ein Token, das kein Text war, beim Öffnen der Oberfläche still durch ein neues ersetzt, und jede Adresse im Miniserver bekam danach 403. Jetzt bleibt es stehen; berichtigt wird es mit „Token neu“. Gemeinsames Sicherungsmodul 1.3.0.
@@ -111,9 +120,16 @@ er wurde samt Dateimanager, Python-Abhängigkeit und FTP-Übertragung entfernt.
 | Reiter | Inhalt |
 |---|---|
 | Einstellungen | die drei Archive mit Größe und Stand, Abruf starten („Fehlendes nachladen“ oder „Alles löschen und neu laden“ mit Bestätigungshaken), Einstellungen sichern und zurückspielen |
+| Symbole | alle Symbole zum Durchsuchen (deutsch oder englisch), mit Vorschau; ein einzelnes Symbol als PNG in Wunschfarbe und -größe oder als SVG laden |
 | Einbindung in Loxone | was in den Archiven liegt, und was dieses Plugin in Loxone Config nicht tut |
 | Test | Selbstprüfung: Reiter und Formulare, Konfiguration und Zweitschrift, Abrufskript und Programme, Symbolzahl gegen die Liste, Ergebnis des letzten Laufs, Reste abgebrochener Abrufe, Archiv, Erreichbarkeit der Loxone-Seite |
 | Logdateien | die Protokolle des Plugins |
+
+Im Reiter Symbole entsteht das PNG im Browser aus den Dateien auf dem LoxBerry;
+die Seite von Loxone wird dafür nicht gefragt. Die Wetter- und die gemischten
+Symbole liest das Plugin direkt aus ihrem ZIP-Archiv. Fehlt PHP dafür die
+Erweiterung `zip`, bleiben diese beiden Sammlungen im Reiter weg, die Archive
+sind weiterhin da.
 
 Jedes Formular trägt ein Merkmal gegen fremde Absender; es wird aus einem
 Aktionstoken abgeleitet, das beim ersten Aufruf entsteht und neben dem

@@ -1,0 +1,97 @@
+/* Reiter "Symbole". Alles gilt nur in #tab-symbole; die uebrigen Reiter gehoeren dem Hausstandard in index.php. */
+#tab-symbole {
+	--ink: var(--lb-text, #333); --karte: var(--lb-card-bg, #fff);
+	--leise: color-mix(in srgb, var(--ink) 80%, transparent);
+	--linie: color-mix(in srgb, var(--ink) 18%, transparent);
+	--hauch: color-mix(in srgb, var(--ink) 6%, transparent);
+	--gruen: #6dac20; --rot: #b00000;
+	padding-top: 16px; line-height: 1.5;
+}
+:is(.theme-glass, .theme-dark) #tab-symbole { --rot: #ff9d92; --grund: #14181d; }
+:where(#tab-symbole) *, :where(#tab-symbole) *::before, :where(#tab-symbole) *::after { box-sizing: border-box; }
+#tab-symbole [hidden] { display: none !important; }
+:where(#tab-symbole) p { margin: 0 0 10px; }
+:where(#tab-symbole) a:not(.sm-btn) { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+:where(#tab-symbole) :focus-visible { outline: 3px solid var(--gruen); outline-offset: 2px; }
+
+.li-galerie { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
+.li-leiste { display: flex; flex-wrap: wrap; gap: 10px; }
+.sm-wrap .li-suche { flex: 1 1 260px; width: auto; min-width: 0; height: 46px; margin: 0; padding: 0 16px; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 12px; background: var(--karte); color: var(--ink); box-shadow: none; font: inherit; }
+.sm-wrap .li-suche::placeholder { color: var(--leise); opacity: 1; }
+.li-wahl { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--hauch); }
+.sm-wrap .li-wahl button { width: auto; min-height: 38px; margin: 0; padding: 4px 14px; border: 0; border-radius: 9px; background: none; color: var(--ink); box-shadow: none; font: inherit; font-size: .95rem; cursor: pointer; }
+.sm-wrap .li-wahl button[aria-pressed=true] { background: var(--ink); color: var(--grund, #fff); font-weight: 600; }
+.li-zahl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin: 14px 0 8px !important; font-size: .92rem; }
+/* Eigener Rollbereich, damit Suche und Vorschau stehen bleiben ("sticky" wirkt
+   in LoxBerry nicht: die Seite traegt overflow-x: hidden) */
+.li-netz { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); align-content: start; gap: 4px; max-height: max(460px, calc(100vh - 230px)); overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: var(--linie) transparent; }
+.sm-wrap .li-kachel { display: flex; flex-direction: column; align-items: center; gap: 8px; width: auto; min-height: 98px; margin: 0; padding: 16px 6px 8px; border: 0; border-radius: 14px; background: none; color: var(--ink); box-shadow: none; font: inherit; cursor: pointer; }
+.li-kachel img { width: 36px; height: 36px; object-fit: contain; }
+.li-kachel span { max-width: 100%; color: var(--leise); font-size: .8rem; line-height: 1.25; overflow-wrap: anywhere; }
+.sm-wrap .li-kachel:hover { background: var(--hauch); }
+.sm-wrap .li-kachel:focus-visible { outline-offset: -3px; }
+.sm-wrap .li-kachel[aria-pressed=true] { background: #101214; }
+.li-kachel[aria-pressed=true] span { color: #fff; }
+.li-netz:not(.li-satz-gemischt) .li-kachel[aria-pressed=true] img,
+.theme-glass .li-netz:not(.li-satz-gemischt) img, .theme-dark .li-netz:not(.li-satz-gemischt) img { filter: invert(1); }
+.li-satz-gemischt .li-kachel[aria-pressed=true] { background: var(--hauch); outline: 2px solid var(--ink); outline-offset: -2px; }
+.li-satz-gemischt .li-kachel[aria-pressed=true] span { color: var(--ink); }
+:is(.theme-glass, .theme-dark) .li-satz-gemischt img { padding: 3px; border-radius: 8px; background: #e9edf0; }
+.li-nichts { padding: 32px 0; }
+.li-fehlt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.li-fehlt :is(p, form) { margin: 0; }
+
+/* Die Vorschau: das Glas des Touch Pure Flex, vier Punkte in den Ecken */
+.li-seite { align-self: start; }
+.li-glas { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 26px; background: linear-gradient(152deg, #2b2f34 0 34%, #17191c 34.3% 100%); color: #fff; }
+.li-glas i { position: absolute; top: 24px; left: 24px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; }
+.li-glas i:nth-of-type(2n) { right: 24px; left: auto; }
+.li-glas i:nth-of-type(n+3) { top: auto; bottom: 24px; }
+.li-glas.li-weiss { background: linear-gradient(152deg, #fff 0 34%, #eef0f1 34.3% 100%); box-shadow: inset 0 0 0 1px #c9ced3; color: #16181b; }
+.li-glas canvas { display: block; width: 128px; height: 128px; }
+#li-g-bild:empty { display: none; }
+.sm-wrap .li-glas p { margin: 0; font-size: .95rem; }
+.li-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 12px; }
+.sm-wrap .li-kopf h2 { margin: 0; padding: 0; border: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.li-kopf h2::first-letter { text-transform: uppercase; }
+.sm-wrap .li-zu { display: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; box-shadow: none; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.li-farben { display: flex; align-items: center; gap: 10px; }
+.sm-wrap .li-farben button, .sm-wrap .li-farben input { flex: none; width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 50%; box-shadow: none; cursor: pointer; }
+.sm-wrap .li-farben :is(button[aria-pressed=true], .li-an input) { outline: 3px solid var(--gruen); outline-offset: 2px; }
+.li-farben #li-g-bunt { background: conic-gradient(#e5484d, #f5b041, #69c350, #3b82f6, #e5484d); }
+.li-farben input::-webkit-color-swatch-wrapper { padding: 0; }
+.li-farben input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.li-farben input::-moz-color-swatch { border: 0; border-radius: 50%; }
+.li-farben label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .92rem; font-weight: 400; cursor: pointer; }
+.li-laden { display: grid; gap: 10px; margin: 18px 0 12px; }
+.li-laden label { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: .95rem; font-weight: 400; }
+.sm-wrap .li-laden select { width: auto; height: 40px; margin: 0; padding: 0 32px 0 12px; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 10px; background-color: var(--karte); color: var(--ink); font: inherit; }
+.sm-wrap .li-laden .sm-btn { min-width: 0; width: 100% !important; }
+.sm-wrap .li-laden option { background: Canvas; color: CanvasText; }
+.li-meldung { color: var(--rot); font-size: .92rem; font-weight: 600; }
+
+@media (max-width: 900px) {
+	.li-galerie { display: block; }
+	.li-wahl { flex: 1 1 auto; }
+	.sm-wrap .li-wahl button { flex: 1; }
+	.li-netz { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); max-height: none; overflow: visible; }
+	.li-galerie:has(#li-g-wahl:not([hidden])) .li-netz { padding-bottom: 250px; }
+	/* Auf dem Handy kommt die Auswahl von unten ins Bild */
+	.li-seite { position: fixed; right: 12px; bottom: 88px; left: 12px; z-index: 5; }
+	.li-seite:has(#li-g-wahl[hidden]) { display: none; }
+	.li-seite { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 16px; max-width: 560px; margin: 0 auto; padding: 14px; border: 1px solid var(--linie); border-radius: 22px; background: var(--blatt, #fff); box-shadow: 0 8px 30px rgb(0 0 0 / 28%); }
+	:is(.theme-glass, .theme-dark) #tab-symbole { --blatt: #20262d; }
+	.li-glas { align-self: start; border-radius: 18px; }
+	.li-glas canvas { width: 54px; height: 54px; }
+	.li-glas i { top: 12px; left: 12px; width: 4px; height: 4px; }
+	.li-glas i:nth-of-type(2n) { right: 12px; }
+	.li-glas i:nth-of-type(n+3) { bottom: 12px; }
+	.li-kopf { margin: 0 0 6px; }
+	.sm-wrap .li-zu { display: block; margin: -8px -8px -8px 0; }
+	.li-farben label { font-size: 0; }
+	.li-laden { grid-template-columns: 1fr 1fr; margin: 12px 0 0; }
+	.li-laden label { grid-column: 1 / -1; }
+	.sm-wrap .li-laden .sm-btn { padding: 9px 4px !important; font-size: .9rem; white-space: nowrap; }
+	.li-seite .sm-hilfe { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .li-glas canvas { animation: li-an .18s ease-out; } @keyframes li-an { from { opacity: 0; } } }

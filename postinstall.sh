@@ -217,7 +217,8 @@ if [ -z "$LI_DA" ] || [ -z "$LI_SOLL" ]; then
 	echo "<WARNING> ($PDATA/letzter_lauf.json fehlt, ist unlesbar oder stammt nicht aus diesem Lauf)."
 elif [ "$LI_DA" -eq 0 ]; then
 	echo "<WARNING> Es ist kein einziges Symbol angekommen (0 von $LI_SOLL)."
-	echo "<WARNING> Internetzugang des LoxBerry pruefen."
+	echo "<WARNING> Am 24.12.2026 lieferte Loxone die einzelnen Symbole nicht mehr oeffentlich aus (HTTP 404)."
+	echo "<WARNING> Sonst den Internetzugang des LoxBerry pruefen."
 elif [ "$LI_RC" -ne 0 ]; then
 	echo "<WARNING> $LI_DA von $LI_SOLL Symbolen vorhanden. Welche fehlen, nennt der Reiter Test"
 	echo "<WARNING> der Plugin-Oberflaeche."

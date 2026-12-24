@@ -69,7 +69,7 @@ if ($li_wache !== '') {
 $li_post = isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST';
 
 /* ---------- 5. Reiterwahl ---------- */
-$li_reiter = array('tab-settings', 'tab-loxone', 'tab-test', 'tab-log');
+$li_reiter = array('tab-settings', 'tab-symbole', 'tab-loxone', 'tab-test', 'tab-log');
 $li_tab = 'tab-settings';
 if (isset($_POST['activetab']) && in_array((string) $_POST['activetab'], $li_reiter, true)) {
     $li_tab = (string) $_POST['activetab'];
@@ -86,6 +86,21 @@ if (!$li_post && isset($_GET['ajax']) && $_GET['ajax'] === 'status') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     echo json_encode(array('laeuft' => $li_laeuft ? 1 : 0, 'svg' => li_svg_zahl($li_laeuft)));
+    exit;
+}
+
+/* Ein Symbol der Zusatzsammlungen (liegen nur im ZIP). Die CSP verhindert Skripte in einer einzeln geoeffneten SVG-Datei. */
+if (!$li_post && isset($_GET['ajax']) && $_GET['ajax'] === 'symbol') {
+    $li_s = li_symbol_lesen(isset($_GET['satz']) ? $_GET['satz'] : '', isset($_GET['name']) ? $_GET['name'] : '');
+    header('X-Content-Type-Options: nosniff');
+    if ($li_s === '') {
+        header('HTTP/1.1 404 Not Found');
+        exit;
+    }
+    header('Content-Type: image/svg+xml; charset=utf-8');
+    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'");
+    header('Cache-Control: private, max-age=86400');
+    echo $li_s;
     exit;
 }
 
@@ -221,6 +236,7 @@ list($li_laeuft, $li_pid) = li_lauf();
 $li_archive = li_archive();
 $li_letzter = li_letzter_lauf();
 list($li_listenzahl, $li_probe_url) = li_symbolliste();
+$li_symbole = li_symbole();
 
 /* ---------- 7. Rahmen ---------- */
 if ($li_rahmen) {
@@ -299,6 +315,7 @@ if ($li_rahmen) {
 .sm-wrap input.sm-beanstandet { border: 2px solid #b00000 !important; background: #fff4f4;
     outline: 2px solid #b00000; outline-offset: 1px; }
 </style>
+<link rel="stylesheet" href="li_symbole.css?v=<?= (int) @filemtime(__DIR__ . '/li_symbole.css') ?>">
 
 <div class="sm-wrap">
 
@@ -330,6 +347,8 @@ li_lade_melden($li_lade); ?>
 <div class="sm-tabs">
 	<a class="sm-tab<?= $li_tab === 'tab-settings' ? ' sm-active' : '' ?>" data-ziel="tab-settings"
 	   href="index.php?form=settings"><?= li_e(li_t('REITER.EINSTELLUNGEN')) ?></a>
+	<a class="sm-tab<?= $li_tab === 'tab-symbole' ? ' sm-active' : '' ?>" data-ziel="tab-symbole"
+	   href="index.php?form=symbole"><?= li_e(li_t('REITER.SYMBOLE')) ?></a>
 	<a class="sm-tab<?= $li_tab === 'tab-loxone' ? ' sm-active' : '' ?>" data-ziel="tab-loxone"
 	   href="index.php?form=loxone"><?= li_e(li_t('REITER.LOXONE')) ?></a>
 	<a class="sm-tab<?= $li_tab === 'tab-test' ? ' sm-active' : '' ?>" data-ziel="tab-test"
@@ -356,7 +375,7 @@ li_lade_melden($li_lade); ?>
 	<tr>
 		<td><?= li_e(li_t($li_a['name'])) ?></td>
 <?php if ($li_a['da']) { ?>
-		<td><?= li_e(number_format($li_a['groesse'] / 1048576, 1, ',', '.')) ?> MB</td>
+		<td><?= li_e(li_groesse($li_a['groesse'])) ?></td>
 		<td><?= li_e(date('Y-m-d H:i', $li_a['zeit'])) ?></td>
 		<td><a data-role="none" class="sm-btn sm-b-lesen" href="<?= li_e($li_a['url']) ?>" download><?= li_e(li_t('EINST.K_HERUNTERLADEN')) ?></a></td>
 <?php } else { ?>
@@ -411,6 +430,73 @@ if ($li_sich_mangel) { ?>
 		<?= sicherung_haken_zeile(li_sicherung_beschreibung()) ?>
 		<button data-role="none" class="sm-btn sm-b-aktion" type="submit" name="laden" value="1"><?= li_e(li_t('EINST.K_ZURUECK')) ?></button>
 	</form>
+</div>
+</div>
+
+<!-- ================= Symbole ================= -->
+<div class="sm-seite<?= $li_tab === 'tab-symbole' ? ' sm-active' : '' ?>" id="tab-symbole">
+<div class="sm-legende">
+	<span><i class="sm-punkt sm-b-lesen"></i> <?= li_e(li_t('LEGENDE.LESEN')) ?></span>
+</div>
+<?php if (!$li_symbole['loxone']) { ?>
+<div class="sm-step li-fehlt"><p><?= li_e(li_t($li_laeuft || $li_gestartet ? 'GAL.KOMMEN' : 'GAL.FEHLEN')) ?></p>
+	<form action="index.php" method="post">
+		<?php echo li_fmt(); ?>
+		<input data-role="none" type="hidden" name="activetab" value="tab-symbole">
+		<button data-role="none" class="sm-btn sm-b-lesen" type="submit" name="nachladen" value="1"<?= $li_laeuft || $li_gestartet ? ' disabled' : '' ?>><?= li_e(li_t('GAL.HOLEN')) ?></button>
+	</form>
+</div>
+<?php } ?>
+<div class="li-galerie" id="li-galerie" data-symbole="<?= li_e(json_encode(array('loxone' => (object) $li_symbole['loxone']) + $li_symbole)) ?>"
+	data-texte="<?= li_e(json_encode(array('alle' => li_t('GAL.ALLE'), 'treffer' => li_t('GAL.TREFFER'), 'fehler' => li_t('GAL.FEHLER')))) ?>">
+	<div class="li-liste">
+		<div class="li-leiste">
+			<input data-role="none" type="search" id="li-g-suche" class="li-suche" placeholder="<?= li_e(li_t('GAL.SUCHE')) ?>" aria-label="<?= li_e(li_t('GAL.SUCHE')) ?>" autocomplete="off">
+			<div class="li-wahl" role="group" aria-label="<?= li_e(li_t('GAL.SAMMLUNG')) ?>">
+<?php foreach (array('loxone', 'wetter', 'gemischt') as $li_s) { if ($li_symbole[$li_s]) { ?>
+				<button data-role="none" type="button" data-satz="<?= $li_s ?>"><?= li_e(li_t('GAL.S_' . strtoupper($li_s))) ?></button>
+<?php } } ?>
+			</div>
+			<div class="li-wahl" role="group" id="li-g-art" aria-label="<?= li_e(li_t('GAL.ART')) ?>">
+				<button data-role="none" type="button" data-art="filled"><?= li_e(li_t('GAL.GEFUELLT')) ?></button>
+				<button data-role="none" type="button" data-art="outlined"><?= li_e(li_t('GAL.UMRISSEN')) ?></button>
+			</div>
+		</div>
+		<p class="li-zahl"><span id="li-g-zahl" aria-live="polite"></span>
+<?php foreach (array('loxone', 'wetter', 'gemischt') as $li_i => $li_s) { if ($li_archive[$li_i]['da']) { ?>
+			<a data-zip="<?= $li_s ?>" href="<?= li_e($li_archive[$li_i]['url']) ?>" download hidden><?= li_e(sprintf(li_t('GAL.ZIP'), li_groesse($li_archive[$li_i]['groesse']))) ?></a>
+<?php } } ?>
+		</p>
+		<div class="li-netz" id="li-g-netz"></div>
+		<p class="li-nichts" id="li-g-nichts" hidden><?= li_e(li_t('GAL.NICHTS')) ?></p>
+		<noscript><p><?= li_e(li_t('GAL.OHNE_JS')) ?></p></noscript>
+	</div>
+	<div class="li-seite">
+		<div class="li-glas" id="li-g-glas">
+			<i></i><i></i><i></i><i></i>
+			<div id="li-g-bild"></div>
+			<p id="li-g-leer"><?= li_e(li_t('GAL.LEER')) ?></p>
+		</div>
+		<div id="li-g-wahl" hidden>
+			<div class="li-kopf"><h2 id="li-g-name"></h2>
+				<button data-role="none" type="button" id="li-g-zu" class="li-zu" aria-label="<?= li_e(li_t('GAL.SCHLIESSEN')) ?>">&times;</button></div>
+			<div class="li-farben" role="group" aria-label="<?= li_e(li_t('GAL.FARBE')) ?>">
+				<button data-role="none" type="button" id="li-g-bunt" data-farbe="bunt" title="<?= li_e(li_t('GAL.F_ORIGINAL')) ?>" aria-label="<?= li_e(li_t('GAL.F_ORIGINAL')) ?>"></button>
+				<button data-role="none" type="button" data-farbe="#ffffff" style="background:#ffffff" title="<?= li_e(li_t('GAL.F_WEISS')) ?>" aria-label="<?= li_e(li_t('GAL.F_WEISS')) ?>"></button>
+				<button data-role="none" type="button" data-farbe="#69c350" style="background:#69c350" title="<?= li_e(li_t('GAL.F_GRUEN')) ?>" aria-label="<?= li_e(li_t('GAL.F_GRUEN')) ?>"></button>
+				<button data-role="none" type="button" data-farbe="#000000" style="background:#000000" title="<?= li_e(li_t('GAL.F_SCHWARZ')) ?>" aria-label="<?= li_e(li_t('GAL.F_SCHWARZ')) ?>"></button>
+				<label><input data-role="none" type="color" id="li-g-eigene" value="#ff9500" aria-label="<?= li_e(li_t('GAL.F_EIGENE')) ?>"> <?= li_e(li_t('GAL.F_EIGENE')) ?></label>
+			</div>
+			<div class="li-laden">
+				<label><?= li_e(li_t('GAL.GROESSE')) ?>
+					<select data-role="none" id="li-g-groesse"><option value="48">48 px</option><option value="96" selected>96 px</option><option value="256">256 px</option><option value="512">512 px</option></select></label>
+				<button data-role="none" type="button" id="li-g-png" class="sm-btn sm-b-lesen"><?= li_e(li_t('GAL.PNG')) ?></button>
+				<a data-role="none" id="li-g-svg" class="sm-btn sm-b-lesen" href="#" download><?= li_e(li_t('GAL.SVG')) ?></a>
+			</div>
+			<p class="sm-hilfe"><?= li_e(li_t('GAL.HINWEIS')) ?></p>
+			<p class="li-meldung" id="li-g-meldung" role="status"></p>
+		</div>
+	</div>
 </div>
 </div>
 
@@ -603,7 +689,9 @@ if ($li_rahmen && method_exists('LBWeb', 'loglist_html')) {
 <script>
 (function () {
 	var reiter = document.querySelectorAll('.sm-tab');
+	var offen = '';
 	function zeige(id) {
+		offen = id;
 		reiter.forEach(function (r) { r.classList.toggle('sm-active', r.dataset.ziel === id); });
 		document.querySelectorAll('.sm-seite').forEach(function (s) { s.classList.toggle('sm-active', s.id === id); });
 		document.querySelectorAll('input[name="activetab"]').forEach(function (f) { f.value = id; });
@@ -634,7 +722,7 @@ if ($li_rahmen && method_exists('LBWeb', 'loglist_html')) {
 			document.getElementById('li-svg').textContent = d.svg;
 			document.getElementById('li-lauf').textContent = d.laeuft ? t_laeuft : t_ruht;
 			if (d.laeuft) { gesehen = true; setTimeout(frage, 3000); return; }
-			if (gesehen || versuche >= 5) { location.href = 'index.php?form=settings'; return; }
+			if (gesehen || versuche >= 5) { location.href = 'index.php?form=' + offen.replace('tab-', ''); return; }
 			setTimeout(frage, 3000);
 		};
 		x.onerror = function () { setTimeout(frage, 5000); };
@@ -643,6 +731,7 @@ if ($li_rahmen && method_exists('LBWeb', 'loglist_html')) {
 	if (aktiv) { setTimeout(frage, 3000); }
 })();
 </script>
+<script src="li_symbole.js?v=<?= (int) @filemtime(__DIR__ . '/li_symbole.js') ?>"></script>
 <?php
 if ($li_rahmen) {
     LBWeb::lbfooter();

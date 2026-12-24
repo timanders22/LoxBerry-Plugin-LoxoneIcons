@@ -997,6 +997,80 @@ function li_png_lage()
     return array($svg, $fehlt);
 }
 
+/** Dateigroesse zum Lesen: unter 0,1 MB in KB, sonst stuende dort "0,0 MB". */
+function li_groesse($bytes)
+{
+    return $bytes < 104858 ? max(1, (int) round($bytes / 1024)) . ' KB'
+        : number_format($bytes / 1048576, 1, ',', '.') . ' MB';
+}
+
+/** Die einzelnen Symbole fuer den Reiter Symbole. Loxone-Symbole: Name =>
+ *  1 (gefuellt) | 2 (umrissen); Wetter- und gemischte Symbole liegen nur im
+ *  ZIP-Archiv, deshalb kommt ihre Liste von dort. 'stand' haengt an den
+ *  Adressen, damit der Browser nach einem neuen Abruf nichts Altes zeigt. */
+function li_symbole()
+{
+    $b = li_paths()['data'] . '/loxone_icons/svg/';
+    $alle = array('loxone' => array(), 'wetter' => array(), 'gemischt' => array(), 'stand' => 0);
+    foreach (array('filled' => 1, 'outlined' => 2) as $art => $bit) {
+        $g = glob($b . $art . '/*.svg');
+        foreach (is_array($g) ? $g : array() as $s) {
+            $n = basename($s, '.svg');
+            $alle['loxone'][$n] = (isset($alle['loxone'][$n]) ? $alle['loxone'][$n] : 0) | $bit;
+        }
+        $alle['stand'] = max($alle['stand'], (int) @filemtime($b . $art));
+    }
+    ksort($alle['loxone'], SORT_NATURAL);
+    foreach (array('wetter', 'gemischt') as $satz) {
+        list($zip, $ordner) = li_symbol_archiv($satz);
+        if ($zip === null) {
+            continue;
+        }
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            if (preg_match('~^' . $ordner . '([A-Za-z0-9_\-]+)\.svg\z~', (string) $zip->getNameIndex($i), $m)) {
+                $alle[$satz][] = $m[1];
+            }
+        }
+        $zip->close();
+        sort($alle[$satz], SORT_NATURAL);
+    }
+    return $alle;
+}
+
+/** Das geoeffnete Archiv einer Zusatzsammlung und der Ordner darin; ohne
+ *  ZipArchive oder ohne Datei array(null, ''). */
+function li_symbol_archiv($satz)
+{
+    $orte = array(
+        'wetter'   => array('weather_icons/weather_icons.zip', 'weather_icons/svg/'),
+        'gemischt' => array('mixed_icons/mixed_icons.zip', 'diverse_icons/'),
+    );
+    if (!isset($orte[$satz]) || !class_exists('ZipArchive')) {
+        return array(null, '');
+    }
+    $zip = new ZipArchive();
+    $datei = li_paths()['data'] . '/' . $orte[$satz][0];
+    if (!is_file($datei) || $zip->open($datei) !== true) {
+        return array(null, '');
+    }
+    return array($zip, $orte[$satz][1]);
+}
+
+/** Ein Symbol aus einer Zusatzsammlung, '' wenn es das nicht gibt. */
+function li_symbol_lesen($satz, $name)
+{
+    if (!is_string($satz) || !is_string($name) || !preg_match('/^[A-Za-z0-9_\-]+\z/', $name)) {
+        return '';
+    }
+    list($zip, $ordner) = li_symbol_archiv($satz);
+    if ($zip === null) {
+        return '';
+    }
+    $s = $zip->getFromName($ordner . $name . '.svg', 1048576);
+    $zip->close();
+    return is_string($s) ? $s : '';
+}
+
 /** Die Symbolliste aus download_icons.sh: array(Anzahl je Ausfuehrung, erste Adresse). */
 function li_symbolliste()
 {
