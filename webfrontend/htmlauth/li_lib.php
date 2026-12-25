@@ -18,6 +18,7 @@
 /* 2.0.17: Gemeinsames Sicherungsmodul (Abschrift von Werkzeuge/gemeinsam/sicherung.php, Regeln/05).
  * Liegt neben dieser Datei und schuetzt sich gegen doppeltes Laden. */
 require_once __DIR__ . '/sicherung.php';
+require_once __DIR__ . '/schaubild.php';
 
 /* ------------------------------------------------------------------ */
 /* Pfade                                                               */
@@ -237,12 +238,16 @@ function li_vorgaben()
 {
     return array(
         'aktionstoken' => '',
+        'schaubild' => schaubild_vorgaben(),
     );
 }
 
 /** Taugt ein Wert fuer seinen Schluessel? Eine Positivliste je Schluessel. */
 function li_wert_pruefen($schluessel, $wert)
 {
+    if ($schluessel === 'schaubild') {
+        return schaubild_block_ok($wert);
+    }
     if (!is_string($wert)) {
         return false;
     }
@@ -450,7 +455,7 @@ function li_config_schreiben(array $cfg)
     /* Geprueft werden die bekannten Schluessel. Fremde bleiben stehen, wie sie
        gelesen wurden - sie werden im Reiter Test genannt, nicht geloescht. */
     foreach (array_keys(li_vorgaben()) as $k) {
-        if (!array_key_exists($k, $cfg) || !li_wert_pruefen($k, $cfg[$k])) {
+        if (!array_key_exists($k, $cfg) || ($k !== 'schaubild' && !li_wert_pruefen($k, $cfg[$k]))) {
             return false;                       // fail closed: gar nichts schreiben
         }
     }
@@ -744,6 +749,7 @@ function li_sicherung_beschreibung()
         'ordner'      => (string) $p['plugin'],
         'plugin_cfg'  => dirname(dirname(__DIR__)) . '/plugin.cfg',
         'vorgaben'    => li_vorgaben(),
+        'schluessel'  => array('schaubild' => schaubild_sicherung_knoten(array('t' => 'li_t'))),
         'pruefen'     => function ($k, $w) {
             return li_wert_pruefen($k, $w) ? '' : sprintf(li_t('SICHERUNG.K_WERT'), $k);
         },
@@ -1013,9 +1019,11 @@ function li_symbole()
     $b = li_paths()['data'] . '/loxone_icons/svg/';
     $alle = array('loxone' => array(), 'wetter' => array(), 'gemischt' => array(), 'stand' => 0);
     foreach (array('filled' => 1, 'outlined' => 2) as $art => $bit) {
-        $g = glob($b . $art . '/*.svg');
-        foreach (is_array($g) ? $g : array() as $s) {
-            $n = basename($s, '.svg');
+        foreach (is_dir($b . $art) ? (array) @scandir($b . $art) : array() as $s) {
+            if (!is_string($s) || $s[0] === '.' || substr($s, -4) !== '.svg') {
+                continue;
+            }
+            $n = substr($s, 0, -4);
             $alle['loxone'][$n] = (isset($alle['loxone'][$n]) ? $alle['loxone'][$n] : 0) | $bit;
         }
         $alle['stand'] = max($alle['stand'], (int) @filemtime($b . $art));

@@ -11,6 +11,8 @@
  * Copyright 2023 Michael Schlenstedt (urspruengliches Werk, Apache-2.0);
  * Aenderungen: LoxoneIcons Plugin Authors, siehe NOTICE.
  */
+require_once __DIR__ . '/eingaben.php';
+eingaben_pruefen();
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 
 require_once __DIR__ . '/li_lib.php';
@@ -102,6 +104,20 @@ if (!$li_post && isset($_GET['ajax']) && $_GET['ajax'] === 'symbol') {
     header('Cache-Control: private, max-age=86400');
     echo $li_s;
     exit;
+}
+
+/* Schaubild (im Reiter Symbole) */
+$li_schau = require __DIR__ . '/schaubild_linie.php';
+function li_schaubild_felder()
+{
+    return li_fmt() . '<input data-role="none" type="hidden" name="activetab" value="tab-symbole"><input data-role="none" type="hidden" name="li_schaubild" value="1">';
+}
+if (!$li_post) {
+    schaubild_abruf($li_schau, li_schaubild_felder());
+} elseif (isset($_POST['li_schaubild'])) {
+    list($li_sok, $li_ssatz) = schaubild_absenden($li_schau, $_POST);
+    if ($li_sok) { $li_meldungen[] = $li_ssatz; } else { $li_fehler[] = $li_ssatz; }
+    $li_cfg = li_config();
 }
 
 /* U1 (Pruefung 29.09.2026): die Einmalmeldung der vorigen Anfrage - nur beim
@@ -270,7 +286,14 @@ if ($li_rahmen) {
 .sm-pre { background: #f4f4f4; border: 1px solid #ccc; padding: 10px; font-size: 0.85em;
     overflow: auto; margin: 8px 0; }
 .sm-knopfreihe { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; align-items: stretch; }
-.sm-knopfreihe form { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sm-knopfreihe form { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; max-width: 100%; }
+.sm-knopfreihe form > label, .sm-knopfreihe form > input { align-self: center; }
+@media (max-width: 640px) {
+    .sm-wrap .sm-knopfreihe .sm-btn, .sm-wrap a.sm-btn, .sm-wrap button.sm-btn { min-width: 0; max-width: 100%; box-sizing: border-box; white-space: normal; flex-shrink: 1; }
+    .sm-wrap select[data-role], .sm-wrap textarea[data-role], .sm-wrap input[data-role] { max-width: 100%; box-sizing: border-box; }
+    .sm-wrap label { white-space: normal; }
+    .sm-wrap code, .sm-wrap .sm-mono { overflow-wrap: anywhere; }
+}
 .sm-wrap .sm-knopfreihe .sm-btn, .sm-wrap a.sm-btn, .sm-wrap button.sm-btn {
     flex: 0 0 auto; min-width: 250px; text-align: center; display: inline-flex;
     align-items: center; justify-content: center; line-height: 1.25;
@@ -498,6 +521,8 @@ if ($li_sich_mangel) { ?>
 		</div>
 	</div>
 </div>
+<h2><?= li_e(li_t('SCHAUBILD.REITER')) ?></h2>
+<?= schaubild_reiter_html($li_schau, li_schaubild_felder()) ?>
 </div>
 
 <!-- ================= Einbindung in Loxone ================= -->
@@ -540,6 +565,9 @@ $li_zeilen[] = array(li_t('TEST.REITER'), $li_r[0], $li_r[1]);
 
 $li_r = li_formularprobe(__FILE__);
 $li_zeilen[] = array(li_t('TEST.FORMULARE'), $li_r[0], $li_r[1]);
+
+list($li_sbok, $li_sbsatz) = schaubild_pruefzeile($li_schau);
+$li_zeilen[] = array(li_t('SCHAUBILD.PRUEFUNG'), $li_sbok ? 1 : 0, $li_sbsatz);
 
 $li_z = li_config_zustand();
 $li_zeilen[] = array(li_t('TEST.KONFIG_HEIL'),
@@ -732,6 +760,7 @@ if ($li_rahmen && method_exists('LBWeb', 'loglist_html')) {
 })();
 </script>
 <script src="li_symbole.js?v=<?= (int) @filemtime(__DIR__ . '/li_symbole.js') ?>"></script>
+<script src="beschriftung.js?v=<?= (int) @filemtime(__DIR__ . '/beschriftung.js') ?>" defer></script>
 <?php
 if ($li_rahmen) {
     LBWeb::lbfooter();

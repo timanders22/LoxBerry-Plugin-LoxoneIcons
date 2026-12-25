@@ -10,6 +10,15 @@ LoxoneIcons NG ist eine eigenständig weitergeführte Abspaltung von
 und Verhalten vom Original abweichen. Die interne Kennung bleibt `loxoneicons`
 — bestehende Installationen werden wie bisher aktualisiert.
 
+## Neu in 2.0.22
+
+- Der Reiter „Symbole“ liest das Verzeichnis der Loxone-Symbole in einem Zug statt Datei für Datei; Anzeige und Reihenfolge bleiben gleich.
+- **Schaubild im Reiter „Symbole“:** Unter der Sammlung steht der Bestand als Balken – die Originale von Loxone (gefüllt und umrissen) neben den mitgelieferten Wetter- und gemischten Symbolen – und je Sammlung eine Karte mit Zahl, Größe und Stand des Archivs sowie dem letzten Abruf. Es wird dafür nichts abgerufen.
+- **Berichtigt – Entfernen eines anderen Plugins:** LoxBerry ruft beim Entfernen eines Plugins auch die Entfernungsskripte der Plugins auf, deren Name gleich beginnt. Dieses Plugin prüft jetzt, ob es selbst gemeint ist, und tut sonst nichts.
+- Das Entfernungsskript erkennt das LoxBerry-Verzeichnis nur noch an, wenn darin `config/system/general.json` liegt.
+- Beschriftungen sind mit ihrem Eingabefeld verbunden: Ein Klick auf den Text setzt den Cursor in das Feld, und ein Vorleseprogramm nennt es.
+- Kommt ein Eingabewert als Liste statt als Text, antwortet das Plugin mit „400“ und einer Erklärung statt mit einer PHP-Meldung.
+
 ## Neu in 2.0.21
 
 - **Neuer Reiter „Symbole“** (Beitrag von stefan01220, Pull Request #1): alle Symbole zum Durchsuchen auf Deutsch oder Englisch, mit Vorschau; ein einzelnes Symbol lässt sich als PNG in Wunschfarbe und -größe oder als SVG laden.
