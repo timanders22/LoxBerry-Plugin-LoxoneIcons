@@ -470,7 +470,8 @@ function schaubild_balken(array $t, $id, array $L)
             }
             $innen = '<i class="' . ($innen !== '' ? 'sb-stapel' : '') . ($b['wert'] < 0 ? ' sb-minus' : '') . '" style="bottom:' . min($p, $null) . '%;height:' . max(0.8, abs($p - $null)) . '%">' . $innen . '</i>';
         }
-        $kl = schaubild_art(isset($b['art']) ? $b['art'] : '') . (!empty($b['jetzt']) ? ' sb-jetzt' : '') . ($fa !== null && $i >= $fa[0] && $i < $fa[0] + $fl ? ' sb-fenster' : '');
+        $art = isset($b['art']) ? $b['art'] : '';
+        $kl = (is_int($art) ? ' ' . schaubild_farbe($art) : schaubild_art($art)) . (!empty($b['jetzt']) ? ' sb-jetzt' : '') . ($fa !== null && $i >= $fa[0] && $i < $fa[0] + $fl ? ' sb-fenster' : '');
         if ($grenze !== null && schaubild_wert_da($b['wert'])) { $kl .= schaubild_trifft($b['wert'], $grenze) ? ' sb-treffer' : ' sb-kein'; }
         $h .= '<li class="' . trim($kl) . '" data-w="' . (schaubild_wert_da($b['wert']) ? (float) $b['wert'] : '') . '" data-n="' . schaubild_e(isset($b['text']) ? $b['text'] : $b['name']) . '" data-text="' . schaubild_e($text . ': ' . $wert) . '">' . $innen . '</li>';
         if ($i % $jeder === 0) { $x[] = array(round(100 * ($i + 0.5) / $n, 2), (string) $b['name']); }
@@ -1207,6 +1208,8 @@ function schaubild_selbsttest()
     $l = $v(array(array(0, 1), array(60, 2), array(120, null), array(180, 3), array(9000, 4), array(9060, 5)));
     $p('Luecke bei null und bei Abstand', preg_match_all('/<path class="sb-f1" d="M[^M"]+L[^M"]+M[^M"]+L[^M"]+"\/>/', $l) === 1 && preg_match_all('/<path class="sb-einzeln sb-f1" d="M[^M"]+"\/>/', $l) === 1);
     $p('fehlender Balken ist leer', preg_match('#data-text="3: –"></li>#', $h) === 1);
+    $l = schaubild_balken(array('art' => 'balken', 'titel' => 'x', 'legende' => array(0 => 'A', 1 => 'B'), 'balken' => array(array('name' => 'a', 'wert' => 1, 'art' => 0), array('name' => 'b', 'wert' => 2, 'art' => 1), array('name' => 'c', 'wert' => 3, 'art' => 'warn'))), 'v', array('t' => function ($k) { return $k; }));
+    $p('Balken in der Farbe der Legende', preg_match('/<li class="sb-f1"[^>]*data-n="a"/', $l) === 1 && preg_match('/<li class="sb-f2"[^>]*data-n="b"/', $l) === 1 && preg_match('/<li class="sb-a-warn"[^>]*data-n="c"/', $l) === 1);
     $p('negativer Balken unter null', strpos($h, 'sb-minus') !== false);
     $p('Ring ohne Wert ohne Bogen', substr_count($h, 'class="sb-wert"') === 0);
     $p('Kante gedreht', strpos($h, 'd="M86 50L14 50"') !== false);
